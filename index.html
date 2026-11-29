@@ -1,0 +1,483 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MUSIC</title>
+
+    <!-- Full-Screen Standalone App (Hides Chrome / Safari Address Bar) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MUSIC">
+    <meta name="application-name" content="MUSIC">
+    <meta id="theme-color-meta" name="theme-color" content="#000000">
+
+    <!-- Dynamic App Icon & Standalone Web App Manifest Generator -->
+    <script>
+        (function setupPWA() {
+            try {
+                function createAppIcon(size) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    const r = size * 0.22;
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.moveTo(r, 0);
+                    ctx.lineTo(size - r, 0);
+                    ctx.quadraticCurveTo(size, 0, size, r);
+                    ctx.lineTo(size, size - r);
+                    ctx.quadraticCurveTo(size, size, size - r, size);
+                    ctx.lineTo(r, size);
+                    ctx.quadraticCurveTo(0, size, 0, size - r);
+                    ctx.lineTo(0, r);
+                    ctx.quadraticCurveTo(0, 0, r, 0);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.save();
+                    const scale = size / 24;
+                    ctx.scale(scale, scale);
+                    ctx.fillStyle = '#ffffff';
+                    const p = new Path2D('M19.35 2.75L9.55 4.75C9.1 4.84 8.8 5.23 8.8 5.68V18H10.5V8.85L18.5 7.22V16H20.2V3.55C20.2 3.02 19.85 2.65 19.35 2.75Z');
+                    ctx.fill(p);
+
+                    ctx.save();
+                    ctx.translate(7.45, 18.15);
+                    ctx.rotate(-14 * Math.PI / 180);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 3.15, 2.35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    ctx.translate(17.15, 16.15);
+                    ctx.rotate(-14 * Math.PI / 180);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, 3.15, 2.35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.restore();
+                    return canvas.toDataURL('image/png');
+                }
+
+                const icon192 = createAppIcon(192);
+                const icon512 = createAppIcon(512);
+
+                const appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = icon192;
+                document.head.appendChild(appleIcon);
+
+                const favIcon = document.createElement('link');
+                favIcon.rel = 'icon';
+                favIcon.type = 'image/png';
+                favIcon.href = icon192;
+                document.head.appendChild(favIcon);
+
+                const manifest = {
+                    name: 'MUSIC',
+                    short_name: 'MUSIC',
+                    description: 'Offline Local Music Player',
+                    start_url: window.location.href,
+                    scope: new URL('./', window.location.href).href,
+                    display: 'standalone',
+                    display_override: ['standalone', 'fullscreen'],
+                    orientation: 'portrait',
+                    background_color: '#000000',
+                    theme_color: '#000000',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.createElement('link');
+                manifestLink.rel = 'manifest';
+                manifestLink.href = URL.createObjectURL(blob);
+                document.head.appendChild(manifestLink);
+            } catch (e) {
+                console.warn('PWA manifest setup skipped:', e);
+            }
+        })();
+    </script>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- jsmediatags for reading ID3/MP4/FLAC metadata & embedded cover art -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        :root { color-scheme: light; }
+        html.dark { color-scheme: dark; }
+
+        .safe-top { padding-top: max(12px, env(safe-area-inset-top)); }
+        .safe-bottom-bar { bottom: calc(16px + env(safe-area-inset-bottom)); }
+        .safe-mini-pill { bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+        /* =========================================================
+           TRUE LIQUID GLASS SYSTEM (iOS 26 / Apple Glass Aesthetic)
+           ========================================================= */
+        .app-backdrop {
+            background-color: #f4f4f6;
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(0, 0, 0, 0.06) 0%, transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(0, 0, 0, 0.045) 0%, transparent 45%),
+                radial-gradient(circle at 50% 92%, rgba(0, 0, 0, 0.07) 0%, transparent 50%);
+        }
+        html.dark .app-backdrop {
+            background-color: #000000;
+            background-image: none;
+        }
+
+        .liquid-pill {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.32) 0%,
+                rgba(255, 255, 255, 0.12) 52%,
+                rgba(255, 255, 255, 0.22) 100%
+            );
+            backdrop-filter: blur(40px) saturate(235%) brightness(1.06);
+            -webkit-backdrop-filter: blur(40px) saturate(235%) brightness(1.06);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow:
+                0 14px 36px -8px rgba(0, 0, 0, 0.16),
+                0 2px 8px rgba(0, 0, 0, 0.06),
+                inset 0 1.5px 0.75px rgba(255, 255, 255, 0.96),
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.45),
+                inset 1.5px 0 1.5px rgba(255, 255, 255, 0.6),
+                inset -1.5px 0 1.5px rgba(255, 255, 255, 0.6);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+        }
+        html.dark .liquid-pill {
+            background: linear-gradient(
+                180deg,
+                rgba(44, 44, 52, 0.34) 0%,
+                rgba(18, 18, 22, 0.38) 52%,
+                rgba(26, 26, 32, 0.32) 100%
+            );
+            backdrop-filter: blur(40px) saturate(210%) brightness(1.08);
+            -webkit-backdrop-filter: blur(40px) saturate(210%) brightness(1.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 18px 42px -8px rgba(0, 0, 0, 0.75),
+                0 2px 10px rgba(0, 0, 0, 0.48),
+                inset 0 1.25px 0.75px rgba(255, 255, 255, 0.34),
+                inset 0 -1.25px 1.5px rgba(255, 255, 255, 0.09),
+                inset 1px 0 1px rgba(255, 255, 255, 0.14),
+                inset -1px 0 1px rgba(255, 255, 255, 0.14);
+        }
+
+        .liquid-pill::before {
+            content: '';
+            position: absolute;
+            inset: 1px 5% auto 5%;
+            height: 44%;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        html.dark .liquid-pill::before {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0) 100%);
+        }
+        .liquid-pill > * { position: relative; z-index: 1; }
+
+        .liquid-pill.song-pill {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.46) 0%,
+                rgba(244, 244, 248, 0.34) 52%,
+                rgba(255, 255, 255, 0.44) 100%
+            );
+            backdrop-filter: blur(44px) saturate(235%) brightness(1.06);
+            -webkit-backdrop-filter: blur(44px) saturate(235%) brightness(1.06);
+        }
+        html.dark .liquid-pill.song-pill {
+            background: linear-gradient(
+                180deg,
+                rgba(42, 42, 50, 0.44) 0%,
+                rgba(16, 16, 20, 0.5) 52%,
+                rgba(24, 24, 30, 0.44) 100%
+            );
+            backdrop-filter: blur(44px) saturate(215%) brightness(1.1);
+            -webkit-backdrop-filter: blur(44px) saturate(215%) brightness(1.1);
+        }
+
+        .track-row {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+        }
+        .track-row.is-holding { transform: scale(0.96); }
+        .squircle-menu { border-radius: 28px; }
+        @keyframes squirclePopIn {
+            0% { opacity: 0; transform: scale(0.86) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .squircle-pop { animation: squirclePopIn 0.28s cubic-bezier(0.22, 1.25, 0.36, 1) both; }
+
+        button[data-nav="search"]::before,
+        .liquid-pill.search-circle-active::before { display: none; }
+        .liquid-pill.search-circle-active {
+            border-color: transparent !important;
+            box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.32) !important;
+        }
+
+        #desktop-search-input,
+        #mobile-search-input,
+        #desktop-search-input:focus,
+        #mobile-search-input:focus {
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .liquid-lens-active {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.64) 0%,
+                rgba(255, 255, 255, 0.24) 50%,
+                rgba(255, 255, 255, 0.44) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.88);
+            box-shadow:
+                0 6px 16px -3px rgba(0, 0, 0, 0.14),
+                0 1px 3px rgba(0, 0, 0, 0.08),
+                inset 0 1.5px 1px rgba(255, 255, 255, 1),
+                inset 0 -1.5px 2px rgba(0, 0, 0, 0.05);
+        }
+        html.dark .liquid-lens-active {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.26) 0%,
+                rgba(255, 255, 255, 0.08) 50%,
+                rgba(255, 255, 255, 0.17) 100%
+            );
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow:
+                0 8px 20px -3px rgba(0, 0, 0, 0.58),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.5),
+                inset 0 -1.5px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        /* =========================================================
+           APPLE LIQUID GLASS TAB BAR & FLOATING SEARCH ORB
+           ========================================================= */
+        .apple-liquid-tabbar {
+            --glint-x: 50%;
+            --glint-opacity: 0;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.3) 0%,
+                rgba(255, 255, 255, 0.1) 48%,
+                rgba(255, 255, 255, 0.22) 100%
+            );
+            backdrop-filter: blur(44px) saturate(250%) contrast(1.05) brightness(1.06);
+            -webkit-backdrop-filter: blur(44px) saturate(250%) contrast(1.05) brightness(1.06);
+            border: 1px solid rgba(255, 255, 255, 0.78);
+            box-shadow:
+                0 18px 42px -8px rgba(0, 0, 0, 0.18),
+                0 4px 12px -2px rgba(0, 0, 0, 0.08),
+                inset 0 1.75px 0.75px rgba(255, 255, 255, 0.98),
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.52),
+                inset 1.5px 0 1.5px rgba(255, 255, 255, 0.7),
+                inset -1.5px 0 1.5px rgba(255, 255, 255, 0.7);
+        }
+        html.dark .apple-liquid-tabbar {
+            background: linear-gradient(
+                180deg,
+                rgba(48, 48, 58, 0.32) 0%,
+                rgba(14, 14, 18, 0.34) 50%,
+                rgba(26, 26, 34, 0.3) 100%
+            );
+            backdrop-filter: blur(44px) saturate(230%) brightness(1.12);
+            -webkit-backdrop-filter: blur(44px) saturate(230%) brightness(1.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 22px 48px -8px rgba(0, 0, 0, 0.8),
+                0 4px 14px rgba(0, 0, 0, 0.52),
+                inset 0 1.5px 0.75px rgba(255, 255, 255, 0.44),
+                inset 0 -1.25px 1.5px rgba(255, 255, 255, 0.12),
+                inset 1px 0 1px rgba(255, 255, 255, 0.2),
+                inset -1px 0 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .apple-liquid-tabbar::before {
+            content: '';
+            position: absolute;
+            inset: 1px 4% auto 4%;
+            height: 46%;
+            border-radius: 9999px;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.74) 0%,
+                rgba(255, 255, 255, 0.14) 45%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+        html.dark .apple-liquid-tabbar::before {
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.2) 0%,
+                rgba(255, 255, 255, 0.04) 46%,
+                rgba(255, 255, 255, 0) 100%
+            );
+        }
+
+        .apple-liquid-tabbar::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                110px circle at var(--glint-x) 18%,
+                rgba(255, 255, 255, 0.52) 0%,
+                rgba(255, 255, 255, 0.12) 42%,
+                transparent 72%
+            );
+            opacity: var(--glint-opacity);
+            transition: opacity 0.28s ease;
+            pointer-events: none;
+            z-index: 2;
+        }
+        html.dark .apple-liquid-tabbar::after {
+            background: radial-gradient(
+                110px circle at var(--glint-x) 18%,
+                rgba(255, 255, 255, 0.28) 0%,
+                rgba(255, 255, 255, 0.07) 42%,
+                transparent 72%
+            );
+        }
+        .apple-liquid-tabbar > * { position: relative; z-index: 3; }
+        .apple-liquid-tabbar.search-circle-active::before,
+        .apple-liquid-tabbar.search-circle-active::after { display: none; }
+        .apple-liquid-tabbar.search-circle-active {
+            border-color: transparent !important;
+            box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.38) !important;
+        }
+
+        #mobile-nav-indicator {
+            position: absolute;
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            border-radius: 9999px;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+            will-change: transform, width;
+            transition:
+                transform 0.44s cubic-bezier(0.24, 1.38, 0.36, 1),
+                width 0.3s ease,
+                opacity 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+        #mobile-nav-indicator::before {
+            content: '';
+            position: absolute;
+            inset: 1px 10% auto 10%;
+            height: 45%;
+            border-radius: 9999px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 100%);
+            pointer-events: none;
+        }
+        html.dark #mobile-nav-indicator::before {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 100%);
+        }
+        #mobile-nav-pill {
+            will-change: transform;
+            transition:
+                transform 0.48s cubic-bezier(0.22, 1.48, 0.36, 1),
+                box-shadow 0.25s ease,
+                background 0.25s ease;
+        }
+        #mobile-nav-pill.is-pill-dragging { transition: transform 0.06s ease-out !important; }
+        @keyframes pillElasticTap {
+            0% { transform: scale(1, 1); }
+            35% { transform: scale(1.045, 0.955); }
+            70% { transform: scale(0.985, 1.02); }
+            100% { transform: scale(1, 1); }
+        }
+        .pill-elastic-tap { animation: pillElasticTap 0.42s cubic-bezier(0.22, 1.4, 0.36, 1); }
+
+        .search-btn-stretch {
+            will-change: transform;
+            touch-action: none;
+            transition:
+                transform 0.48s cubic-bezier(0.22, 1.52, 0.36, 1),
+                background-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease;
+        }
+        .search-btn-stretch.is-search-dragging { transition: transform 0.06s ease-out !important; }
+        @keyframes searchBtnElasticPop {
+            0% { transform: scale(1, 1); }
+            35% { transform: scale(1.18, 0.86); }
+            68% { transform: scale(0.93, 1.09); }
+            100% { transform: scale(1, 1); }
+        }
+        .search-btn-pop { animation: searchBtnElasticPop 0.46s cubic-bezier(0.22, 1.45, 0.36, 1); }
+
+        .search-bar-stretch {
+            will-change: transform;
+            transform-origin: center center;
+            transition: transform 0.44s cubic-bezier(0.22, 1.42, 0.36, 1);
+        }
+        .search-bar-stretch:active { transform: scale(1.03, 0.96); }
+        .search-bar-stretch:focus-within {
+            transform: scale(1.035, 1.03);
+            animation: searchBarElasticFocus 0.44s cubic-bezier(0.22, 1.42, 0.36, 1);
+        }
+        @keyframes searchBarElasticFocus {
+            0% { transform: scale(0.98, 0.97); }
+            45% { transform: scale(1.055, 0.975); }
+            78% { transform: scale(1.022, 1.035); }
+            100% { transform: scale(1.035, 1.03); }
+        }
+        @keyframes searchBarStretchEnter {
+            0% { opacity: 0; transform: scale(0.84, 1.08); }
+            55% { opacity: 1; transform: scale(1.04, 0.965); }
+            100% { opacity: 1; transform: scale(1, 1); }
+        }
+        .search-bar-enter { animation: searchBarStretchEnter 0.48s cubic-bezier(0.22, 1.38, 0.36, 1) both; }
+        #mobile-nav-indicator.is-dragging {
+            transition:
+                transform 0.04s linear,
+                opacity 0.15s ease,
+              
